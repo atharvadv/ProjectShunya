@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureWipe Pro - Secure Data Erasure Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            width: 90%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .system-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .system-info h3 {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .info-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .info-item label {
+            font-weight: 600;
+            color: #666;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .wipe-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 30px auto;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .wipe-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .wipe-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .progress-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .progress-bar-container {
+            background: #f0f0f0;
+            border-radius: 25px;
+            height: 30px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .status-text {
+            text-align: center;
+            font-size: 1.1em;
+            color: #666;
+            margin: 10px 0;
+        }
+
+        .certificate-section {
+            display: none;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .certificate-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .cert-button {
+            background: #28a745;
+            color: white            
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cert-button:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .warning-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal-content h2 {
+            color: #dc3545;
+            margin-bottom: 20px;
+        }
+
+        .modal-content p {
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .modal-button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .confirm-button {
+            background: #dc3545;
+            color: white;
+        }
+
+        .cancel-button {
+            background: #6c757d;
+            color: white;
+        }
+
+        .modal-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .feature-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .feature-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .success-icon {
+            font-size: 4em;
+            color: #28a745;
+            margin-bottom: 20px;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .modal-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔒 SecureWipe Pro</h1>
+            <p>Enterprise-Grade Data Sanitization Tool</p>
+        </div>
+        
+        <div class="content">
+            <!-- System Information -->
+            <div class="system-info" id="systemInfo">
+                <h3>System Information</h3>
+                <div class="info-grid" id="infoGrid">
+                    <div class="info-item">
+                        <label>Operating System</label>
+                        <span id="osInfo">Loading...</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Machine Type</label>
+                        <span id="machineInfo">Loading...</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Available Drives</label>
+                        <span id="drivesInfo">Loading...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features -->
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">🛡️</div>
+                    <h4>NIST Compliant</h4>
+                    <p>Follows NIST SP 800-88 standards for secure data erasure</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📜</div>
+                    <h4>Certified Erasure</h4>
+                    <p>Generates tamper-proof digital certificates</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔍</div>
+                    <h4>Verifiable</h4>
+                    <p>Third-party verification with QR codes</p>
+                </div>
+            </div>
+
+            <!-- Error Message -->
+            <div class="error-message" id="errorMessage"></div>
+
+            <!-- Wipe Button -->
+            <button class="wipe-button" id="wipeButton" onclick="showWarning()">
+                Start Secure Wipe
+            </button>
+
+            <!-- Progress Section -->
+            <div class="progress-section" id="progressSection">
+                <h3 style="text-align: center; margin-bottom: 20px;">Wiping in Progress</h3>
+                <div class="status-text" id="statusText">Initializing...</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progressBar">0%</div>
+                </div>
+                <div class="status-text" id="passInfo"></div>
+            </div>
+
+            <!-- Certificate Section -->
+            <div class="certificate-section" id="certificateSection">
+                <div class="success-icon">✅</div>
+                <h2>Wipe Complete!</h2>
+                <p>Your device has been securely wiped according to NIST SP 800-88 standards.</p>
+                <div class="certificate-buttons">
+                    <button class="cert-button" onclick="downloadCertificate('pdf')">
+                        📄 Download PDF Certificate
+                    </button>
+                    <button class="cert-button" onclick="downloadCertificate('json')">
+                        📋 Download JSON Certificate
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Warning Modal -->
+    <div class="warning-modal" id="warningModal">
+        <div class="modal-content">
+            <h2>⚠️ Warning</h2>
+            <p>This is a <strong>SIMULATION</strong> for demonstration purposes only. In a real implementation, this action would permanently erase all data on the selected device.</p>
+            <p>No actual data will be erased in this demo. Continue with the simulation?</p>
+            <div class="modal-buttons">
+                <button class="modal-button confirm-button" onclick="startWipe()">
+                    Continue Simulation
+                </button>
+                <button class="modal-button cancel-button" onclick="hideWarning()">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSessionId = null;
+        let progressInterval = null;
+
+        // Load system information on page load
+        window.onload = function() {
+            loadSystemInfo();
+        };
+
+        async function loadSystemInfo() {
+            try {
+                const response = await fetch('/api/system-info');
+                const data = await response.json();
+                
+                document.getElementById('osInfo').textContent = `${data.os} ${data.os_version}`;
+                document.getElementById('machineInfo').textContent = data.machine;
+                document.getElementById('drivesInfo').textContent = data.drives.map(d => `${d.name} (${d.size})`).join(', ');
+            } catch (error) {
+                console.error('Error loading system info:', error);
+                document.getElementById('osInfo').textContent = 'Error loading';
+                document.getElementById('machineInfo').textContent = 'Error loading';
+                document.getElementById('drivesInfo').textContent = 'Error loading';
+            }
+        }
+
+        function showWarning() {
+            document.getElementById('warningModal').style.display = 'flex';
+        }
+
+        function hideWarning() {
+            document.getElementById('warningModal').style.display = 'none';
+        }
+
+        async function startWipe() {
+            hideWarning();
+            
+            // Disable wipe button
+            document.getElementById('wipeButton').disabled = true;
+            document.getElementById('wipeButton').innerHTML = '<span class="loading-spinner"></span> Processing...';
+            
+            // Hide error message if any
+            document.getElementById('errorMessage').style.display = 'none';
+            
+            // Show progress section
+            document.getElementById('progressSection').style.display = 'block';
+            document.getElementById('certificateSection').style.display = 'none';
+            
+            try {
+                // Get system info for the certificate
+                const sysResponse = await fetch('/api/system-info');
+                const systemInfo = await sysResponse.json();
+                
+                // Start wipe process
+                const response = await fetch('/api/start-wipe', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        device_info: systemInfo
+                    })
+                });
+                
+                const data = await response.json();
+                currentSessionId = data.session_id;
+                
+                // Start monitoring progress
+                progressInterval = setInterval(updateProgress, 500);
+                
+            } catch (error) {
+                console.error('Error starting wipe:', error);
+                showError('Failed to start wipe process. Please try again.');
+                resetUI();
+            }
+        }
+
+        async function updateProgress() {
+            if (!currentSessionId) return;
+            
+            try {
+                const response = await fetch(`/api/wipe-progress/${currentSessionId}`);
+                const data = await response.json();
+                
+                // Update progress bar
+                const progressBar = document.getElementById('progressBar');
+                progressBar.style.width = data.progress + '%';
+                progressBar.textContent = Math.round(data.progress) + '%';
+                
+                // Update status text
+                document.getElementById('statusText').textContent = data.status;
+                
+                // Update pass info
+                if (data.current_pass > 0) {
+                    document.getElementById('passInfo').textContent = 
+                        `Pass ${data.current_pass} of ${data.total_passes}`;
+                }
+                
+                // Check if completed
+                if (data.completed) {
+                    clearInterval(progressInterval);
+                    
+                    if (data.progress === 100) {
+                        // Show certificate section
+                        setTimeout(() => {
+                            document.getElementById('progressSection').style.display = 'none';
+                            document.getElementById('certificateSection').style.display = 'block';
+                            resetUI();
+                        }, 1000);
+                    } else {
+                        showError('Wipe process encountered an error.');
+                        resetUI();
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Error updating progress:', error);
+                clearInterval(progressInterval);
+                showError('Lost connection to wipe process.');
+                resetUI();
+            }
+        }
+
+        async function downloadCertificate(format) {
+            if (!currentSessionId) return;
+            
+            try {
+                if (format === 'json') {
+                    const response = await fetch(`/api/download-certificate/${currentSessionId}/json`);
+                    const data = await response.json();
+                    
+                    // Create and download JSON file
+                    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `wipe_certificate_${currentSessionId}.json`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    
+                } else if (format === 'pdf') {
+                    // Download PDF directly
+                    window.location.href = `/api/download-certificate/${currentSessionId}/pdf`;
+                }
+                
+            } catch (error) {
+                console.error('Error downloading certificate:', error);
+                showError('Failed to download certificate. Please try again.');
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function resetUI() {
+            const wipeButton = document.getElementById('wipeButton');
+            wipeButton.disabled = false;
+            wipeButton.innerHTML = 'Start Secure Wipe';
+        }
+    </script>
+</body>
+</html>
